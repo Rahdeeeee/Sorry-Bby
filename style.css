@@ -1,0 +1,318 @@
+/* =====================================================
+   VARIABLES
+===================================================== */
+:root{
+  --cream: #fdf8f0;
+  --cream-edge: #f5ecd9;
+  --border-soft: #ecdfc4;
+  --ink: #4a4550;
+  --ink-soft: #8a8494;
+  --blue: #4d8ffb;
+  --blue-dark: #2f6fe0;
+  --blue-shadow: rgba(77, 143, 251, 0.45);
+  --bg-1: #eaf2ff;
+  --bg-2: #fbe9f3;
+  --bg-3: #fff6e9;
+  --radius-card: 20px;
+  --shadow-card: 0 18px 40px -14px rgba(90, 70, 120, 0.28), 0 2px 8px rgba(90, 70, 120, 0.10);
+  font-size: 16px;
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Poppins', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 60% 45% at 15% 10%, var(--bg-2) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 90% 15%, var(--bg-3) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 55% at 50% 100%, var(--bg-1) 0%, transparent 65%),
+    linear-gradient(180deg, #eef4ff 0%, #fbeef6 55%, #fff8ec 100%);
+}
+
+/* =====================================================
+   BACKGROUND DECORATION (floating hearts / sparkles)
+===================================================== */
+.bg-decor{
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.float-heart{
+  position: absolute;
+  bottom: -40px;
+  font-size: var(--fh-size, 18px);
+  opacity: var(--fh-opacity, 0.55);
+  animation: floatUp var(--fh-dur, 14s) linear infinite;
+  animation-delay: var(--fh-delay, 0s);
+  filter: blur(0.2px);
+  user-select: none;
+}
+
+@keyframes floatUp{
+  0%{
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10%{ opacity: var(--fh-opacity, 0.55); }
+  90%{ opacity: var(--fh-opacity, 0.55); }
+  100%{
+    transform: translateY(-110vh) translateX(var(--fh-drift, 20px)) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+/* =====================================================
+   STAGE / PAGE LAYOUT
+===================================================== */
+.stage{
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.page{
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.page--active{
+  display: flex;
+}
+
+/* fade + scale transition helpers, toggled via JS */
+.page--leaving{
+  animation: pageOut 0.45s ease forwards;
+}
+
+.page--entering{
+  display: flex;
+  animation: pageIn 0.55s ease forwards;
+}
+
+@keyframes pageOut{
+  from{ opacity: 1; transform: scale(1); }
+  to{ opacity: 0; transform: scale(0.92); }
+}
+
+@keyframes pageIn{
+  from{ opacity: 0; transform: scale(0.92); }
+  to{ opacity: 1; transform: scale(1); }
+}
+
+/* =====================================================
+   CARD
+===================================================== */
+.card{
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(180deg, var(--cream) 0%, var(--cream-edge) 100%);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 34px 24px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card__emoji{
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.card__title{
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 26px;
+}
+
+.card__title--thanks{
+  color: var(--blue-dark);
+  margin-bottom: 10px;
+}
+
+.card__message{
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0 0 22px;
+  font-weight: 500;
+}
+
+.card__hint{
+  margin: 22px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* =====================================================
+   BUTTON AREA (relative container for the escaping "no" button)
+===================================================== */
+.btn-area{
+  position: relative;
+  width: 100%;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.btn{
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font-size: 14.5px;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn--yes{
+  background: linear-gradient(180deg, #63a2ff, var(--blue));
+  color: #fff;
+  box-shadow: 0 10px 22px -6px var(--blue-shadow);
+  transition: transform 0.28s cubic-bezier(.34,1.56,.64,1), box-shadow 0.28s ease, background 0.2s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.btn--yes:hover{
+  background: linear-gradient(180deg, #73aeff, var(--blue-dark));
+  box-shadow: 0 12px 26px -6px var(--blue-shadow);
+}
+
+.btn--yes:active{
+  filter: brightness(0.97);
+}
+
+.btn--no{
+  background: #fff;
+  color: var(--ink-soft);
+  border: 1.5px solid #eadfc9;
+  font-weight: 600;
+  transition: top 0.35s cubic-bezier(.34,1.2,.64,1),
+              left 0.35s cubic-bezier(.34,1.2,.64,1),
+              transform 0.18s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.btn--no:active{
+  transform: scale(0.95);
+}
+
+/* once the "no" button has moved at least once, it becomes absolutely
+   positioned within .btn-area so it can roam freely */
+.btn--no.is-roaming{
+  position: absolute;
+}
+
+/* =====================================================
+   PHOTO FRAME (page 2)
+===================================================== */
+.photo-frame{
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 4 / 5;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 12px 26px -10px rgba(90, 70, 120, 0.30);
+  background: linear-gradient(160deg, #eef1f8, #e4e9f2);
+  opacity: 0;
+  transform: scale(0.85);
+  animation: photoPopIn 0.7s 0.35s cubic-bezier(.34,1.4,.64,1) forwards;
+}
+
+.photo-frame__img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* graceful fallback if assets/foto.jpg hasn't been added yet */
+.photo-frame__img::before{
+  content: "";
+}
+
+.photo-frame:has(.photo-frame__img[src=""]),
+.photo-frame.photo-frame--empty{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes photoPopIn{
+  from{ opacity: 0; transform: scale(0.85); }
+  to{ opacity: 1; transform: scale(1); }
+}
+
+/* =====================================================
+   CONFETTI CANVAS
+===================================================== */
+.confetti-canvas{
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media (min-width: 480px){
+  .card{ max-width: 380px; padding: 40px 32px 32px; }
+  .card__title{ font-size: 24px; }
+}
+
+@media (min-width: 768px){
+  .card{ max-width: 400px; }
+}
+
+@media (max-width: 340px){
+  .card{ padding: 28px 18px 22px; }
+  .card__title{ font-size: 20px; }
+  .btn{ font-size: 13.5px; padding: 12px 20px; }
+}
+
+/* respect reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  .float-heart{ animation: none; display: none; }
+  .btn--yes{ transition: none; }
+  .btn--no{ transition: none; }
+  .photo-frame{ animation: none; opacity: 1; transform: none; }
+}
